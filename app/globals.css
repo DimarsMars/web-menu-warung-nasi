@@ -76,6 +76,9 @@ body {
   font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.6;
+  /* Hapus delay tap 300ms & zoom-double-tap pada iOS/Android;
+     tap merespons seketika pada semua tombol */
+  touch-action: manipulation;
 }
 
 ::selection {

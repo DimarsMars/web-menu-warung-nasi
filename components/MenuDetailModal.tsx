@@ -42,8 +42,9 @@ export default function MenuDetailModal({ menu, onClose }: MenuDetailModalProps)
         onClick={onClose}
       />
 
-      {/* Panel: bottom sheet di ponsel, dialog di desktop; turun sedikit agar nav tetap terlihat */}
-      <div className="w-reveal relative mb-14 flex max-h-[78vh] w-full max-w-md flex-col border border-[color:var(--color-ink)] bg-[color:var(--color-paper)] sm:mb-0 sm:mx-4">
+      {/* Panel: bottom sheet di ponsel, dialog di desktop; turun sedikit agar nav tetap terlihat.
+          Tanpa animasi entry: animasi CSS pada elemen interaktif mengganggu hit-testing tap di iOS. */}
+      <div className="relative mb-14 flex max-h-[78vh] w-full max-w-md flex-col border border-[color:var(--color-ink)] bg-[color:var(--color-paper)] sm:mb-0 sm:mx-4">
         {/* Foto */}
         <div className="relative aspect-[16/10] max-h-[32vh] w-full shrink-0 bg-[color:var(--color-paper-2)]">
           {menu.foto_url ? (
