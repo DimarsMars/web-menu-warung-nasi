@@ -5,9 +5,9 @@
   "provider": {
     "cosmoshub": {
       "npm": "@ai-sdk/openai-compatible",
-      "name": "CosmosHub",
+      "name": "Cosmosin",
       "options": {
-        "baseURL": "https://api.cosmoshub.tech/v1",
+        "baseURL": "https://api.cosmosin.io/v1",
         "apiKey": "{file:.opencode/provider-api-key}"
       },
       "models": {
