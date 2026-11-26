@@ -150,9 +150,9 @@ export default function MenuList({ menusAwal }: { menusAwal: Menu[] }) {
         </div>
       )}
 
-      {/* Baris menu Ready: kartu berfoto */}
+      {/* Baris menu Ready: kartu berfoto, 2 kolom di ponsel agar foto tidak memenuhi layar */}
       {menusReady.length > 0 ? (
-        <ul className="mb-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mb-14 grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
           {menusReady.map((menu) => (
             <MenuCard
               key={menu.id}

@@ -25,7 +25,7 @@ export default function MenuCard({ menu, onOpen }: MenuCardProps) {
               src={menu.foto_url}
               alt={menu.nama}
               fill
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw"
               className="object-cover"
             />
           ) : (
@@ -38,11 +38,11 @@ export default function MenuCard({ menu, onOpen }: MenuCardProps) {
         </div>
 
         {/* Nama, harga, status */}
-        <div className="flex flex-1 flex-col gap-1 p-4">
-          <h3 className="min-w-0 overflow-wrap-break font-bold leading-snug text-[color:var(--color-ink)]">
+        <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">
+          <h3 className="min-w-0 text-sm font-bold leading-snug text-[color:var(--color-ink)] sm:text-base">
             {menu.nama}
           </h3>
-          <p className="tabular mt-auto pt-2 text-xl font-bold text-[color:var(--color-ink)]">
+          <p className="tabular mt-auto pt-2 text-lg font-bold text-[color:var(--color-ink)] sm:text-xl">
             {formatRupiah(menu.harga)}
           </p>
           <p className="text-sm font-bold text-[color:var(--color-ready)]">

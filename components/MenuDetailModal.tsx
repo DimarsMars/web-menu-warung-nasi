@@ -36,16 +36,16 @@ export default function MenuDetailModal({ menu, onClose }: MenuDetailModalProps)
       aria-modal="true"
       aria-label={`Detail ${menu.nama}`}
     >
-      {/* Backdrop */}
+      {/* Backdrop — lebih gelap agar halaman di belakang tidak menyatu */}
       <div
-        className="absolute inset-0 bg-[color:var(--color-hijau-tua)]/60"
+        className="absolute inset-0 bg-[color:var(--color-warung-hijau-tua)]/70"
         onClick={onClose}
       />
 
-      {/* Panel: bottom sheet di ponsel, dialog di desktop */}
-      <div className="w-reveal relative flex max-h-[90vh] w-full max-w-md flex-col border border-[color:var(--color-ink)] bg-[color:var(--color-paper)] sm:mx-4">
+      {/* Panel: bottom sheet di ponsel, dialog di desktop; turun sedikit agar nav tetap terlihat */}
+      <div className="w-reveal relative mb-14 flex max-h-[78vh] w-full max-w-md flex-col border border-[color:var(--color-ink)] bg-[color:var(--color-paper)] sm:mb-0 sm:mx-4">
         {/* Foto */}
-        <div className="relative aspect-[16/10] w-full shrink-0 bg-[color:var(--color-paper-2)]">
+        <div className="relative aspect-[16/10] max-h-[32vh] w-full shrink-0 bg-[color:var(--color-paper-2)]">
           {menu.foto_url ? (
             <Image
               src={menu.foto_url}
@@ -65,9 +65,9 @@ export default function MenuDetailModal({ menu, onClose }: MenuDetailModalProps)
             type="button"
             onClick={onClose}
             aria-label="Tutup detail menu"
-            className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center border border-[color:var(--color-paper)] bg-[color:var(--color-ink)] text-lg font-bold text-[color:var(--color-paper)] transition-colors duration-[var(--dur-short)] hover:bg-[color:var(--color-warung-hijau-muda)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-focus)]"
+            className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center border border-[color:var(--color-paper)] bg-[color:var(--color-ink)] text-xl font-bold leading-none text-[color:var(--color-paper)] transition-colors duration-[var(--dur-short)] hover:bg-[color:var(--color-warung-hijau-muda)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-focus)]"
           >
-            Tutup
+            ×
           </button>
         </div>
 
