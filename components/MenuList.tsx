@@ -2,14 +2,16 @@
 
 import { useEffect, useMemo, useState } from "react";
 import MenuCard from "@/components/MenuCard";
+import MenuDetailModal from "@/components/MenuDetailModal";
 import { createClient } from "@/lib/supabase-browser";
 import type { Menu } from "@/lib/types";
 
 export default function MenuList({ menusAwal }: { menusAwal: Menu[] }) {
-  // State menus — di-update realtime oleh Supabase
+  // State menus, di-update realtime oleh Supabase
   const [menus, setMenus] = useState<Menu[]>(menusAwal);
   const [kategoriAktif, setKategoriAktif] = useState<string>("Semua");
   const [cari, setCari] = useState("");
+  const [menuDetail, setMenuDetail] = useState<Menu | null>(null);
 
   // Sinkronisasi realtime dengan database
   useEffect(() => {
@@ -24,7 +26,6 @@ export default function MenuList({ menusAwal }: { menusAwal: Menu[] }) {
           setMenus((sebelumnya) => {
             switch (payload.eventType) {
               case "INSERT":
-                // Menu baru → tambahkan di awal dengan animasi
                 return [payload.new as Menu, ...sebelumnya];
               case "UPDATE":
                 return sebelumnya.map((m) =>
@@ -40,7 +41,6 @@ export default function MenuList({ menusAwal }: { menusAwal: Menu[] }) {
       )
       .subscribe();
 
-    // Bersihkan langganan saat komponen unmount
     return () => {
       supabase.removeChannel(channel);
     };
@@ -54,8 +54,8 @@ export default function MenuList({ menusAwal }: { menusAwal: Menu[] }) {
     return ["Semua", ...Array.from(kategori).sort()];
   }, [menus]);
 
-  // Filter kategori + pencarian + urutan (ready paling atas)
-  const menusTampil = useMemo(() => {
+  // Filter kategori + pencarian
+  const hasilFilter = useMemo(() => {
     let hasil = menus;
 
     if (kategoriAktif !== "Semua") {
@@ -71,36 +71,28 @@ export default function MenuList({ menusAwal }: { menusAwal: Menu[] }) {
       );
     }
 
-    // Ready di atas, lalu urut kategori & nama
-    return [...hasil].sort(
-      (a, b) =>
-        Number(b.is_ready) - Number(a.is_ready) ||
-        (a.kategori ?? "").localeCompare(b.kategori ?? "", "id") ||
-        a.nama.localeCompare(b.nama, "id")
-    );
+    return [...hasil].sort((a, b) => a.nama.localeCompare(b.nama, "id"));
   }, [menus, kategoriAktif, cari]);
 
-  // Menu yang tersembunyi karena filter/pencarian tapi masih READY
-  const jumlahReadyTersembunyi = useMemo(() => {
-    const kataKunci = cari.trim().toLowerCase();
-    return menus.filter(
-      (m) =>
-        m.is_ready &&
-        (kategoriAktif === "Semua" || m.kategori === kategoriAktif) &&
-        kataKunci &&
-        !m.nama.toLowerCase().includes(kataKunci) &&
-        !(m.deskripsi?.toLowerCase().includes(kataKunci) ?? false)
-    ).length;
-  }, [menus, kategoriAktif, cari]);
+  const menusReady = useMemo(
+    () => hasilFilter.filter((m) => m.is_ready),
+    [hasilFilter]
+  );
+  const menusHabis = useMemo(
+    () => hasilFilter.filter((m) => !m.is_ready),
+    [hasilFilter]
+  );
+
+  const jumlahReadyTotal = menus.filter((m) => m.is_ready).length;
 
   if (menus.length === 0) {
     return (
-      <div className="animate-fade-up flex flex-col items-center gap-3 rounded-2xl bg-white py-16 text-center shadow-sm ring-1 ring-stone-200/70">
-        <span className="text-5xl">🍽️</span>
-        <p className="font-semibold text-warung-hijau-tua">Menu belum tersedia</p>
-        <p className="max-w-xs text-sm text-stone-500">
-          Mohon maaf, daftar menu masih dalam persiapan. Silakan kembali lagi
-          nanti!
+      <div className="border border-dashed border-[color:var(--color-rule)] py-16 text-center">
+        <p className="font-bold text-[color:var(--color-ink)]">
+          Menu belum tersedia
+        </p>
+        <p className="mt-1 text-base text-[color:var(--color-muted)]">
+          Daftar menu masih disiapkan. Kembali lagi nanti.
         </p>
       </div>
     );
@@ -108,40 +100,49 @@ export default function MenuList({ menusAwal }: { menusAwal: Menu[] }) {
 
   return (
     <div>
-      {/* Kotak Pencarian */}
-      <div className="relative mb-4">
-        <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-stone-400">
-          🔍
-        </span>
+      {/* Kepala papan: kategori + jumlah ready asli */}
+      <div className="mb-8 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+        <h2 className="font-display text-4xl font-semibold text-[color:var(--color-ink)] sm:text-5xl">
+          Papan menu
+        </h2>
+        <p className="text-base text-[color:var(--color-ink-2)]">
+          <span className="tabular font-bold text-[color:var(--color-ready)]">
+            {jumlahReadyTotal}
+          </span>{" "}
+          menu ready hari ini
+        </p>
+      </div>
+
+      {/* Pencarian */}
+      <div className="mb-4">
+        <label htmlFor="cari-menu" className="sr-only">
+          Cari menu
+        </label>
         <input
+          id="cari-menu"
           type="search"
           value={cari}
           onChange={(e) => setCari(e.target.value)}
-          placeholder="Cari menu..."
-          className="w-full rounded-2xl border border-stone-200 bg-white px-11 py-3 text-sm shadow-sm outline-none transition-all duration-300 placeholder:text-stone-400 focus:border-warung-emas focus:ring-2 focus:ring-warung-emas/30"
+          placeholder="Cari menu, misalnya geprek"
+          className="w-full rounded-[var(--radius-input)] border border-[color:var(--color-muted)] bg-[color:var(--color-paper)] px-4 py-3 text-base text-[color:var(--color-ink)] outline-none transition-colors duration-[var(--dur-short)] placeholder:text-[color:var(--color-muted)] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[color:var(--color-focus)]"
         />
-        {cari && (
-          <button
-            onClick={() => setCari("")}
-            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-stone-100 px-2.5 py-1 text-xs font-bold text-stone-500 transition-all hover:scale-110 hover:bg-stone-200"
-          >
-            ✕
-          </button>
-        )}
       </div>
 
-      {/* Filter Kategori */}
+      {/* Tabs kategori: teks dengan garis bawah, digeser horizontal di ponsel */}
       {kategoriList.length > 2 && (
-        <div className="scrollbar-none -mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+        <div
+          role="tablist"
+          aria-label="Kategori menu"
+          className="scrollbar-none -mx-4 mb-10 flex gap-1 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0"
+        >
           {kategoriList.map((kategori) => (
             <button
               key={kategori}
+              type="button"
+              role="tab"
+              aria-selected={kategoriAktif === kategori}
               onClick={() => setKategoriAktif(kategori)}
-              className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-all duration-300 ${
-                kategoriAktif === kategori
-                  ? "scale-105 bg-warung-hijau text-warung-emas shadow-md shadow-warung-hijau/30"
-                  : "bg-white text-stone-600 ring-1 ring-stone-200 hover:scale-105 hover:bg-warung-emas/20 hover:text-warung-hijau-tua hover:ring-warung-emas/50"
-              }`}
+              className="w-tab shrink-0"
             >
               {kategori}
             </button>
@@ -149,40 +150,86 @@ export default function MenuList({ menusAwal }: { menusAwal: Menu[] }) {
         </div>
       )}
 
-      {/* Grid Menu */}
-      {menusTampil.length > 0 ? (
-        <div
-          key={kategoriAktif + cari}
-          className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4"
-        >
-          {menusTampil.map((menu, index) => (
-            <MenuCard key={menu.id} menu={menu} index={index} />
+      {/* Baris menu Ready: kartu berfoto */}
+      {menusReady.length > 0 ? (
+        <ul className="mb-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {menusReady.map((menu) => (
+            <MenuCard
+              key={menu.id}
+              menu={menu}
+              onOpen={() => setMenuDetail(menu)}
+            />
           ))}
-        </div>
+        </ul>
       ) : (
-        <div className="animate-fade-up flex flex-col items-center gap-2 rounded-2xl bg-white py-14 text-center shadow-sm ring-1 ring-stone-200/70">
-          <span className="text-4xl">
-            {jumlahReadyTersembunyi > 0 ? "🔍" : "🤔"}
-          </span>
-          <p className="font-semibold text-warung-hijau-tua">
+        <p className="mb-14 text-base text-[color:var(--color-muted)]">
+          Belum ada menu ready di pilihan ini.
+        </p>
+      )}
+
+      {/* Daftar harga sunyi: menu habis, baris teks */}
+      {menusHabis.length > 0 && (
+        <section aria-label="Menu yang sedang habis">
+          <div className="mb-2 flex items-baseline justify-between gap-4 border-b-2 border-[color:var(--color-habis)] pb-2">
+            <h3 className="font-display text-2xl font-semibold text-[color:var(--color-ink)] sm:text-3xl">
+              Habis hari ini
+            </h3>
+            <p className="text-sm font-bold text-[color:var(--color-habis)]">
+              Kembali besok, insya Allah
+            </p>
+          </div>
+          <ul>
+            {menusHabis.map((menu) => (
+              <li key={menu.id} className="border-b border-[color:var(--color-rule)]">
+                <button
+                  type="button"
+                  onClick={() => setMenuDetail(menu)}
+                  className="group flex w-full cursor-pointer items-baseline justify-between gap-4 py-3 text-left transition-colors duration-[var(--dur-short)] hover:bg-[color:var(--color-paper-2)] focus-visible:bg-[color:var(--color-paper-2)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[color:var(--color-focus)] disabled:cursor-not-allowed disabled:opacity-55"
+                >
+                  <span className="min-w-0 break-words text-base font-bold text-[color:var(--color-ink-2)] group-hover:text-[color:var(--color-ink)]">
+                    {menu.nama}
+                  </span>
+                  <span className="tabular shrink-0 text-base font-bold text-[color:var(--color-ink-2)]">
+                    {new Intl.NumberFormat("id-ID", {
+                      style: "currency",
+                      currency: "IDR",
+                      minimumFractionDigits: 0,
+                      maximumFractionDigits: 0,
+                    }).format(menu.harga)}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* Kosong setelah filter/pencarian */}
+      {hasilFilter.length === 0 && menus.length > 0 && (
+        <div className="border border-dashed border-[color:var(--color-rule)] py-14 text-center">
+          <p className="font-bold text-[color:var(--color-ink)]">
             {cari
-              ? `Tidak ada menu cocok dengan "${cari}"`
+              ? `Tidak ada menu yang cocok dengan "${cari}"`
               : "Belum ada menu di kategori ini"}
-          </p>
-          <p className="text-sm text-stone-500">
-            {cari
-              ? "Coba kata kunci lain, misal nama menu yang lebih singkat"
-              : "Coba pilih kategori lain ya!"}
           </p>
           {cari && (
             <button
+              type="button"
               onClick={() => setCari("")}
-              className="mt-1 rounded-full bg-warung-hijau px-4 py-2 text-xs font-semibold text-warung-emas transition-all hover:scale-105"
+              className="w-btn mt-4"
             >
-              Reset pencarian
+              Hapus pencarian
             </button>
           )}
         </div>
+      )}
+
+      {/* Modal detail */}
+      {menuDetail && (
+        <MenuDetailModal
+          menu={menuDetail}
+          onClose={() => setMenuDetail(null)}
+        />
       )}
     </div>
   );

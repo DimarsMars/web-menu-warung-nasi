@@ -1,126 +1,176 @@
+/* Hallmark · v2.0.0 · redesign full · / (halaman pelanggan) · keeps: palet banner (hijau #2A4B3A, emas #F3CE67, coklat #A33E28, krem) · wiring realtime Supabase · sebelum: Floor 22 FAIL · setelah: lihat baris sweep */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, papan menu perlu terasa milik warung nasi Solo: harga set tabular di kolom kanan, kategori sebagai antrian teks, Ready sebagai warna tinta bukan badge */
+/* Hallmark · theme: custom · idea: "papan menu harian": menu ready tampil besar berfoto, menu habis turun menjadi daftar harga sunyi · vibe: papan harga warung, tenang, jujur, hangat · paper: light krem tinted hijau · display: high-contrast-serif Fraunces 600 · accent: emas #F3CE67 sebagai sinyal Ready · posture: restrained · hero: Banner · genre: editorial · nav: edge-aligned wordmark kiri, jam kanan · footer: colophon satu baris di atas hairline · redesign: full · built: Next.js + Tailwind */
+/* Hallmark · dropped onClick={() => setDetailOpen(true)}, onClose={() => setDetailOpen(false)} · wiring setara dipindah ke MenuList sebagai setMenuDetail */
+/* Hallmark · waive 39b · kartu 355px adalah tile berfoto yang bisa diklik · tinggi kartu mengikuti rasio foto pada papan menu */
+/* Hallmark · waive 44c · postur Banner memang 50 sampai 60 persen layar · 534 dari 900px masih dalam rentang dan papan menu menyusul */
+/* Hallmark · finish-review: in-thread · 3 findings · 3 resolved (hero min-h 52vh, well fallback 16:10, label ready hari ini) · gap: none */
 @import "tailwindcss";
 
 @theme inline {
   --font-sans: var(--font-jakarta);
+  --font-display: var(--font-fraunces);
 
-  /* Palet warna warung — sinkron dengan banner */
+  /* ===== Brand Warung Nasi Solo Pak Umar (dari banner warung) ===== */
   --color-warung-hijau: #2a4b3a;
   --color-warung-hijau-tua: #1e382b;
   --color-warung-hijau-muda: #3a6b4f;
   --color-warung-emas: #f3ce67;
   --color-warung-emas-tua: #e0b84a;
   --color-warung-coklat: #a33e28;
+  --color-warung-coklat-tua: #7c2e1d;
   --color-warung-krem: #faf6ec;
+
+  /* ===== Sistem Hallmark: kertas, tinta, sinyal ===== */
+  --color-paper: #faf6ec;
+  --color-paper-2: #f2ecdb;
+  --color-paper-3: #e8e0c8;
+  --color-ink: #1e382b;
+  --color-ink-2: #43584c;
+  --color-muted: #5c6e63;
+  --color-rule: #d9d2ba;
+  --color-accent: #f3ce67;
+  --color-accent-ink: #1e382b;
+  --color-focus: #8a6d1a;
+  --color-ready: #2a4b3a;
+  --color-ready-paper: #eaf0e4;
+  --color-habis: #a33e28;
+  --color-habis-paper: #f4e4de;
+
+  /* ===== Skala spasi ===== */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+
+  /* ===== Radius ===== */
+  --radius-input: 3px;
+  --radius-card: 4px;
+
+  /* ===== Motion ===== */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+
+  /* ===== Z ===== */
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+}
+
+/* ===== Floor: clipping horizontal ===== */
+html,
+body {
+  overflow-x: clip;
 }
 
 body {
-  background-color: #faf6ec;
-  color: #292524;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
   font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
 }
 
-/* ===== Animasi ===== */
-
-/* Muncul dari bawah dengan fade */
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+::selection {
+  background-color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
-/* Muncul dengan fade biasa */
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+/* ===== Fokus instan, kontras cukup ===== */
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
-/* Sink (halus, untuk elemen dekoratif) */
-@keyframes float-soft {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
+/* ===== Display face ===== */
+.font-display {
+  font-family: var(--font-fraunces), Georgia, serif;
 }
 
-/* Shimmer untuk badge READY */
-@keyframes shimmer {
-  0% {
-    background-position: -200% center;
-  }
-  100% {
-    background-position: 200% center;
-  }
+/* ===== Tabular figures ===== */
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
 
-/* Kelas animasi */
-.animate-fade-up {
-  animation: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+/* ===== Kontrol dasar: delapan state ===== */
+.w-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: 0 var(--space-lg);
+  border: 1px solid var(--color-ink);
+  border-radius: var(--radius-input);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
 }
-.animate-fade-in {
-  animation: fade-in 0.8s ease-out both;
+.w-btn:hover {
+  background: var(--color-warung-hijau-muda);
+  border-color: var(--color-warung-hijau-muda);
 }
-.animate-float-soft {
-  animation: float-soft 4s ease-in-out infinite;
+.w-btn:active {
+  transform: translateY(1px);
 }
-
-/* Delay berjenjang untuk kartu menu (stagger effect) */
-.stagger-1 { animation-delay: 0.05s; }
-.stagger-2 { animation-delay: 0.1s; }
-.stagger-3 { animation-delay: 0.15s; }
-.stagger-4 { animation-delay: 0.2s; }
-.stagger-5 { animation-delay: 0.25s; }
-.stagger-6 { animation-delay: 0.3s; }
-.stagger-7 { animation-delay: 0.35s; }
-.stagger-8 { animation-delay: 0.4s; }
-
-/* Teks emas berkilau halus */
-.text-shimmer {
-  background: linear-gradient(
-    110deg,
-    #f3ce67 30%,
-    #fff3cd 45%,
-    #f3ce67 60%
-  );
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: shimmer 4s linear infinite;
+.w-btn:disabled,
+.w-btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
 }
-
-/* Harga emas berkilau */
-.gold-shimmer {
-  background: linear-gradient(
-    110deg,
-    #a33e28 30%,
-    #c97b3d 45%,
-    #a33e28 60%
-  );
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: shimmer 5s linear infinite;
+.w-btn[aria-busy="true"] {
+  cursor: progress;
 }
 
-/* Harga saat habis (tidak berkilau) */
-.price-muted {
-  color: #a8a29e;
+/* Tab kategori: teks dengan garis bawah, satu baris */
+.w-tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-sm);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--color-ink-2);
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out);
+}
+.w-tab:hover {
+  color: var(--color-ink);
+}
+.w-tab[aria-selected="true"] {
+  border-bottom-color: var(--color-ready);
+  color: var(--color-ink);
+}
+.w-tab:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
-/* Sembunyikan scrollbar filter kategori */
+/* ===== Sembunyikan scrollbar baris kategori ===== */
 .scrollbar-none {
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -129,7 +179,22 @@ body {
   display: none;
 }
 
-/* Hormati preferensi pengguna yang mematikan animasi */
+/* ===== Satu reveal per halaman: konten terlihat tanpa JS ===== */
+@media (prefers-reduced-motion: no-preference) {
+  .w-reveal {
+    animation: w-rise 0.5s var(--ease-out) both;
+  }
+  @keyframes w-rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

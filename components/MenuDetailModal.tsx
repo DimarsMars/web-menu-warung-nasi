@@ -27,98 +27,77 @@ export default function MenuDetailModal({ menu, onClose }: MenuDetailModalProps)
     return () => window.removeEventListener("keydown", handleKey);
   }, [onClose]);
 
+  const hurufAwal = menu.nama.trim().charAt(0).toUpperCase();
+
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
+    <div
+      className="fixed inset-0 z-[var(--z-modal)] flex items-end justify-center sm:items-center sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Detail ${menu.nama}`}
+    >
       {/* Backdrop */}
       <div
-        className="animate-fade-in absolute inset-0 bg-warung-hijau-tua/60 backdrop-blur-sm"
+        className="absolute inset-0 bg-[color:var(--color-hijau-tua)]/60"
         onClick={onClose}
       />
 
-      {/* Modal — bottom sheet di mobile, dialog di tengah di desktop */}
-      <div className="animate-fade-up relative flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
-        {/* Foto besar */}
-        <div className="relative aspect-[16/10] w-full shrink-0 bg-gradient-to-br from-warung-krem to-amber-50">
+      {/* Panel: bottom sheet di ponsel, dialog di desktop */}
+      <div className="w-reveal relative flex max-h-[90vh] w-full max-w-md flex-col border border-[color:var(--color-ink)] bg-[color:var(--color-paper)] sm:mx-4">
+        {/* Foto */}
+        <div className="relative aspect-[16/10] w-full shrink-0 bg-[color:var(--color-paper-2)]">
           {menu.foto_url ? (
             <Image
               src={menu.foto_url}
               alt={menu.nama}
               fill
               sizes="(max-width: 640px) 100vw, 448px"
-              className={`object-cover ${!menu.is_ready && "grayscale"}`}
+              className="object-cover"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center">
-              <span className="text-6xl opacity-50">🍛</span>
+              <span className="font-display text-6xl font-semibold text-[color:var(--color-paper-3)]">
+                {hurufAwal}
+              </span>
             </div>
           )}
-
-          {/* Tombol tutup */}
           <button
+            type="button"
             onClick={onClose}
-            className="absolute right-3 top-3 rounded-full bg-warung-hijau-tua/70 px-3 py-1.5 text-sm font-bold text-white backdrop-blur-sm transition-all duration-300 hover:scale-110 hover:bg-warung-hijau-tua"
             aria-label="Tutup detail menu"
+            className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center border border-[color:var(--color-paper)] bg-[color:var(--color-ink)] text-lg font-bold text-[color:var(--color-paper)] transition-colors duration-[var(--dur-short)] hover:bg-[color:var(--color-warung-hijau-muda)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-focus)]"
           >
-            ✕
+            Tutup
           </button>
-
-          {/* Badge status */}
-          {menu.is_ready ? (
-            <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-warung-hijau/95 px-3 py-1 text-[11px] font-bold tracking-wide text-warung-emas shadow-md backdrop-blur-sm">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-warung-emas opacity-75" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-warung-emas" />
-              </span>
-              READY
-            </span>
-          ) : (
-            <span className="absolute left-3 top-3 rounded-full bg-warung-coklat/95 px-3 py-1 text-[11px] font-bold tracking-wide text-white shadow-md backdrop-blur-sm">
-              HABIS
-            </span>
-          )}
         </div>
 
-        {/* Konten — bisa di-scroll kalau deskripsi panjang */}
-        <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">
-          {/* Kategori */}
-          {menu.kategori && (
-            <span className="mb-2 inline-block rounded-full bg-warung-emas/20 px-3 py-1 text-xs font-semibold text-warung-hijau-tua">
-              {menu.kategori}
-            </span>
-          )}
-
-          {/* Nama — full tanpa terpotong */}
-          <h2 className="text-xl font-extrabold leading-snug text-warung-hijau-tua sm:text-2xl">
-            {menu.nama}
-          </h2>
-
-          {/* Harga */}
+        {/* Isi */}
+        <div className="flex-1 overflow-y-auto p-5 sm:p-6">
           <p
-            className={`mt-2 text-2xl font-extrabold ${
-              menu.is_ready ? "gold-shimmer" : "price-muted"
+            className={`text-sm font-bold ${
+              menu.is_ready
+                ? "text-[color:var(--color-ready)]"
+                : "text-[color:var(--color-habis)]"
             }`}
           >
+            {menu.is_ready ? "Ready sekarang" : "Habis, kembali besok"}
+          </p>
+          <h2 className="font-display mt-1 text-2xl font-semibold leading-tight text-[color:var(--color-ink)]">
+            {menu.nama}
+          </h2>
+          <p className="tabular mt-2 text-2xl font-bold text-[color:var(--color-ink)]">
             {formatRupiah(menu.harga)}
           </p>
-
-          {/* Deskripsi — full tanpa line-clamp */}
-          {menu.deskripsi && (
-            <div className="mt-4">
-              <p className="mb-1 text-xs font-bold uppercase tracking-wide text-stone-400">
-                Deskripsi
-              </p>
-              <p className="text-sm leading-relaxed text-stone-600">
-                {menu.deskripsi}
-              </p>
-            </div>
+          {menu.kategori && (
+            <p className="mt-1 text-sm text-[color:var(--color-ink-2)]">
+              Kategori: {menu.kategori}
+            </p>
           )}
 
-          {/* Info status kalau habis */}
-          {!menu.is_ready && (
-            <div className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700 ring-1 ring-red-200">
-              😔 Menu ini sedang habis. Silakan cek menu lainnya, atau datang
-              lagi nanti ya!
-            </div>
+          {menu.deskripsi && (
+            <p className="mt-4 border-t border-[color:var(--color-rule)] pt-4 text-base leading-relaxed text-[color:var(--color-ink-2)]">
+              {menu.deskripsi}
+            </p>
           )}
         </div>
       </div>

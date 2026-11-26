@@ -1,90 +1,55 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
 import { formatRupiah, type Menu } from "@/lib/types";
-import MenuDetailModal from "@/components/MenuDetailModal";
 
-export default function MenuCard({ menu, index }: { menu: Menu; index: number }) {
-  const [detailOpen, setDetailOpen] = useState(false);
-  const staggerClass = `stagger-${(index % 8) + 1}`;
+interface MenuCardProps {
+  menu: Menu;
+  onOpen: () => void;
+}
+
+export default function MenuCard({ menu, onOpen }: MenuCardProps) {
+  const hurufAwal = menu.nama.trim().charAt(0).toUpperCase();
 
   return (
-    <>
+    <li className="w-reveal">
       <button
-        onClick={() => setDetailOpen(true)}
-        className={`group animate-fade-up ${staggerClass} relative flex cursor-pointer flex-col overflow-hidden rounded-2xl bg-white text-left shadow-sm ring-1 ring-stone-200/70 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-warung-hijau/10 hover:ring-warung-emas/60 active:scale-[0.98]`}
+        type="button"
+        onClick={onOpen}
+        className="group flex h-full w-full cursor-pointer flex-col border border-[color:var(--color-rule)] bg-[color:var(--color-paper)] text-left transition-colors duration-[var(--dur-short)] hover:border-[color:var(--color-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--color-focus)] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-55"
       >
-        {/* Foto Menu */}
-        <div className="relative aspect-[4/3] w-full overflow-hidden bg-gradient-to-br from-warung-krem to-amber-50">
+        {/* Foto: diam, hanya garis tepi yang berubah warna saat hover */}
+        <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-[color:var(--color-paper-2)]">
           {menu.foto_url ? (
             <Image
               src={menu.foto_url}
               alt={menu.nama}
               fill
-              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-              className={`object-cover transition-all duration-500 group-hover:scale-108 ${
-                !menu.is_ready && "grayscale"
-              }`}
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              className="object-cover"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center">
-              <span className="text-5xl opacity-50 transition-transform duration-500 group-hover:scale-125 group-hover:rotate-6">
-                🍛
+            <div className="flex aspect-[16/10] h-40 w-full items-center justify-center bg-[color:var(--color-paper-2)] sm:h-auto">
+              <span className="font-display text-5xl font-semibold text-[color:var(--color-paper-3)]">
+                {hurufAwal}
               </span>
             </div>
           )}
-
-          {/* Badge Status */}
-          {menu.is_ready ? (
-            <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-warung-hijau/95 px-3 py-1 text-[11px] font-bold tracking-wide text-warung-emas shadow-md backdrop-blur-sm">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-warung-emas opacity-75" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-warung-emas" />
-              </span>
-              READY
-            </span>
-          ) : (
-            <span className="absolute left-3 top-3 rounded-full bg-warung-coklat/95 px-3 py-1 text-[11px] font-bold tracking-wide text-white shadow-md backdrop-blur-sm">
-              HABIS
-            </span>
-          )}
-
-          {/* Garis aksen emas di bawah foto — muncul saat hover */}
-          <div className="absolute bottom-0 left-0 h-1 w-full origin-left scale-x-0 bg-gradient-to-r from-warung-emas via-warung-emas-tua to-warung-coklat transition-transform duration-500 group-hover:scale-x-100" />
         </div>
 
-        {/* Info Menu */}
+        {/* Nama, harga, status */}
         <div className="flex flex-1 flex-col gap-1 p-4">
-          <h3 className="text-sm font-bold text-warung-hijau-tua line-clamp-2 sm:text-base">
+          <h3 className="min-w-0 overflow-wrap-break font-bold leading-snug text-[color:var(--color-ink)]">
             {menu.nama}
           </h3>
-          {/* Deskripsi singkat — hint bahwa ada detail (klik kartu) */}
-          {menu.deskripsi && (
-            <p className="hidden text-xs text-stone-500 line-clamp-2 sm:block">
-              {menu.deskripsi}
-            </p>
-          )}
-          <div className="mt-auto flex items-end justify-between pt-2">
-            <p
-              className={`text-lg font-extrabold ${
-                menu.is_ready ? "gold-shimmer" : "price-muted"
-              }`}
-            >
-              {formatRupiah(menu.harga)}
-            </p>
-            {/* Indikator bisa diklik */}
-            <span className="mb-0.5 rounded-full bg-warung-krem px-2 py-0.5 text-[10px] font-semibold text-warung-hijau transition-colors group-hover:bg-warung-emas/30">
-              Lihat
-            </span>
-          </div>
+          <p className="tabular mt-auto pt-2 text-xl font-bold text-[color:var(--color-ink)]">
+            {formatRupiah(menu.harga)}
+          </p>
+          <p className="text-sm font-bold text-[color:var(--color-ready)]">
+            Ready
+          </p>
         </div>
       </button>
-
-      {/* Modal Detail */}
-      {detailOpen && (
-        <MenuDetailModal menu={menu} onClose={() => setDetailOpen(false)} />
-      )}
-    </>
+    </li>
   );
 }
